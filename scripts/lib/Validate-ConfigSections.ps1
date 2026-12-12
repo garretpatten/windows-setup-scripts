@@ -3,6 +3,8 @@
 
 function Assert-ConfigDotfiles {
     Write-Section 'Dotfiles'
+    Test-PathExists 'dotfiles-clone' (Join-Path $HOME 'Projects/dotfiles/config')
+    Test-PathExists 'dotfiles-path-record' (Join-Path $HOME '.dotfiles_path')
     Test-PathExists 'dotfiles-nvim' (Join-Path $env:LOCALAPPDATA 'nvim')
     Test-PathExists 'dotfiles-fastfetch' (Join-Path $env:LOCALAPPDATA 'fastfetch')
     Test-PathExists 'dotfiles-btop' (Join-Path $env:LOCALAPPDATA 'btop')

@@ -1,6 +1,11 @@
 #Requires -Version 7
 $ErrorActionPreference = 'Continue'
-$homeDot = Join-Path $env:PROJECT_ROOT 'src/dotfiles/home'
+$Dir = $PSScriptRoot
+. (Join-Path $Dir '../../lib/Dotfiles-Install.ps1')
+
+$root = Get-DotfilesRoot
+if (-not $root) { return }
+$homeDot = Join-Path $root 'home'
 foreach ($name in @('.tmux.conf', '.zshrc', '.bashrc', '.vimrc')) {
     $src = Join-Path $homeDot $name
     $dst = Join-Path $HOME $name

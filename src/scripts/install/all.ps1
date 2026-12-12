@@ -13,6 +13,7 @@ function Test-IsDesktop { $InstallMode -ne 'cli' }
 
 # Non-winget work that is safe to parallelize.
 $ParallelScripts = @(
+    'dev/projects.ps1'
     'dev/cursor-cli.ps1'
     'dev/ruby-gems.ps1'
     'dev/language-servers.ps1'

@@ -34,7 +34,7 @@ body:
         - install/ (winget, installers, clones)
         - config/ (Windows settings, dotfiles, firewall)
         - docs / tooling / CI
-        - submodule dotfiles consumed here
+        - dotfiles clone consumed here
       default: 0
 
   - type: textarea
