@@ -1,5 +1,44 @@
 #Requires -Version 7
 
+# Get-DotfilesRoot = resolve the checkout that config links must point at: a
+# standalone clone of the dotfiles repository at $HOME\Projects\dotfiles. A
+# missing clone is created from the canonical repository URL. Overrides are for
+# tests: DOTFILES_REPO swaps the source, DOTFILES_HOME the destination.
+function Get-DotfilesRoot {
+    $clone = if ($env:DOTFILES_HOME) { $env:DOTFILES_HOME } else { Join-Path $HOME 'Projects/dotfiles' }
+    $repo = if ($env:DOTFILES_REPO) { $env:DOTFILES_REPO } else { 'https://github.com/garretpatten/dotfiles.git' }
+
+    if (-not (Test-Path -LiteralPath $clone)) {
+        if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+            Write-Warning "git not found; cannot clone dotfiles into $clone"
+            return $null
+        }
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $clone) | Out-Null
+        Write-Host "==> Cloning dotfiles into $clone..."
+        git clone $repo $clone | Out-Host
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Could not clone dotfiles from $repo into $clone"
+            return $null
+        }
+    }
+    return $clone
+}
+
+# Initialize-DotfilesClone = make sure the standalone dotfiles clone exists
+# before config steps run, init its pinned submodules, and record the path in
+# $HOME\.dotfiles_path. Orchestrators call this up front so leaf scripts can
+# rely on the clone being present.
+function Initialize-DotfilesClone {
+    $clone = Get-DotfilesRoot
+    if (-not $clone) { return }
+
+    git -C $clone submodule update --init --recursive *> $null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Could not init dotfiles submodules in $clone"
+    }
+    Set-Content -LiteralPath (Join-Path $HOME '.dotfiles_path') -Value $clone
+}
+
 function Expand-HomePath {
     param([Parameter(Mandatory)][string]$Path)
     if ($Path -eq '~') { return $HOME }
@@ -16,7 +55,9 @@ function Copy-DotfileFile {
     )
     $destPath = Expand-HomePath $Dest
     if (Test-Path -LiteralPath $destPath) { return }
-    $src = Join-Path $env:PROJECT_ROOT "src/dotfiles/$RelSrc"
+    $root = Get-DotfilesRoot
+    if (-not $root) { return }
+    $src = Join-Path $root $RelSrc
     if (-not (Test-Path -LiteralPath $src)) { return }
     $parent = Split-Path -Parent $destPath
     New-Item -ItemType Directory -Force -Path $parent | Out-Null
@@ -53,7 +94,9 @@ function Get-XdgConfigPath {
 }
 
 function Link-DotfilesXdgConfigDirs {
-    $configDir = Join-Path $env:PROJECT_ROOT 'src/dotfiles/config'
+    $root = Get-DotfilesRoot
+    if (-not $root) { return }
+    $configDir = Join-Path $root 'config'
     if (-not (Test-Path -LiteralPath $configDir)) { return }
 
     Get-ChildItem -LiteralPath $configDir -Directory | ForEach-Object {
@@ -86,7 +129,9 @@ function Link-DotfilesXdgConfigDirs {
 }
 
 function Install-DotfilesPowerShellProfile {
-    $src = Join-Path $env:PROJECT_ROOT 'src/dotfiles/config/powershell/profile.ps1'
+    $root = Get-DotfilesRoot
+    if (-not $root) { return }
+    $src = Join-Path $root 'config/powershell/profile.ps1'
     if (-not (Test-Path -LiteralPath $src)) {
         Write-Warning "Dotfiles PowerShell profile missing: $src"
         return

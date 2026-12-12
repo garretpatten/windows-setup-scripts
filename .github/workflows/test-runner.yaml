@@ -20,8 +20,6 @@ jobs:
       - name: Checkout repository
         # yamllint disable-line rule:line-length
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       - name: Run CLI-only install
         shell: pwsh
@@ -42,8 +40,6 @@ jobs:
       - name: Checkout repository
         # yamllint disable-line rule:line-length
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       - name: Run configuration
         shell: pwsh
@@ -64,8 +60,6 @@ jobs:
       - name: Checkout repository
         # yamllint disable-line rule:line-length
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       - name: Run full install
         shell: pwsh
@@ -86,8 +80,6 @@ jobs:
       - name: Checkout repository
         # yamllint disable-line rule:line-length
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
 
       # CI: no interactive desktop; windows-settings.ps1 exits early.
       - name: Run setup scripts

@@ -31,8 +31,8 @@ In scope:
 
 - Scripts under `src/scripts/` (install, config, orchestrators, and shared `lib/`)
 - CI workflows and validation under `.github/` and `scripts/`
-- Submodule pointer and integration with `src/dotfiles` (report dotfile content
-  issues in [garretpatten/dotfiles](https://github.com/garretpatten/dotfiles))
+- Integration with the standalone dotfiles clone at `~/Projects/dotfiles` (report
+  dotfile content issues in [garretpatten/dotfiles](https://github.com/garretpatten/dotfiles))
 
 Out of scope:
 

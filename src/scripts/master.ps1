@@ -3,9 +3,9 @@ $ErrorActionPreference = 'Continue'
 $Dir = $PSScriptRoot
 . (Join-Path $Dir 'lib/Env.ps1')
 . (Join-Path $Dir 'lib/Run.ps1')
-. (Join-Path $Dir 'lib/Git-Submodules.ps1')
+. (Join-Path $Dir 'lib/Dotfiles-Install.ps1')
 
-Ensure-SubmodulesSynced -Root $env:PROJECT_ROOT
+Initialize-DotfilesClone
 
 Invoke-SetupScript (Join-Path $Dir 'install/preflight/all.ps1')
 Invoke-SetupScript (Join-Path $Dir 'config/system/all.ps1')

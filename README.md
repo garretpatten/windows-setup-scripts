@@ -13,7 +13,7 @@ orchestrated by `master.ps1`. Mirrors the layout and app set of
 npm run all             # install + config
 npm run install:cli     # CLI-only install
 npm run install:all     # full install (CLI + desktop)
-npm run config          # config only (ensures submodules are up to date)
+npm run config          # config only (ensures the dotfiles clone exists)
 ```
 
 Direct PowerShell equivalents (from `src/scripts/`):
@@ -114,7 +114,7 @@ expect them):
 
 ## Configuration (`src/scripts/config/`)
 
-Symlinks and settings from `src/dotfiles` (submodule, read-only): `config/dotfiles.ps1`
+Symlinks and settings from the standalone dotfiles clone at `~/Projects/dotfiles` (read-only; cloned on demand and recorded in `~/.dotfiles_path`): `config/dotfiles.ps1`
 symlinks each `config/<app>/` tree under `%LOCALAPPDATA%` or `%APPDATA%` and the PowerShell
 profile to `Documents\PowerShell\profile.ps1` (seeding user-scope `POSH_THEME` for Oh My
 Posh); copies for shell home files and VS Code settings. Covers Neovim, btop, fastfetch,

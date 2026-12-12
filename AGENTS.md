@@ -4,14 +4,14 @@ Windows 11 provisioning scripts under `src/scripts/`: Omarchy-style per-app
 install/config scripts, orchestrated by `master.ps1`, `run-install.ps1`, and
 `run-config.ps1`. `run-install.ps1` accepts `cli` (CLI-only) or `all` (CLI +
 desktop); npm shortcuts are `npm run install:cli`, `npm run install:all`,
-`npm run config`, and `npm run all`. The `src/dotfiles` submodule is maintained
-separately. **Never edit, commit, or bump `src/dotfiles` from this repo** unless
-the user explicitly asks. Consume it read-only via `Link-DotfilesXdgConfigDirs`
-in `config/dotfiles.ps1` (symlinks each `src/dotfiles/config/<app>/` under
+`npm run config`, and `npm run all`. Dotfiles are maintained
+separately. **Never edit or commit dotfiles content from this repo.** Consume the
+standalone clone at `~/Projects/dotfiles` read-only via `Link-DotfilesXdgConfigDirs`
+in `config/dotfiles.ps1` (symlinks each `config/<app>/` of the clone under
 `%LOCALAPPDATA%` / `%APPDATA%`, except `powershell`, whose `profile.ps1`
 `Install-DotfilesPowerShellProfile` symlinks to
 `Documents\PowerShell\profile.ps1`) and targeted file copies. `run-config.ps1`
-and `master.ps1` initialize/update submodules before running config.
+and `master.ps1` ensure the clone exists (`Initialize-DotfilesClone`) before running config.
 
 ## Repository standards
 
@@ -41,19 +41,26 @@ metadata, CI and quality, and exceptions.
 - For a full compliance review, use the `github-audit` skill, which audits a repository
   against these standards and reports numbered findings.
 
-## Dotfiles submodule
+## Dotfiles clone
 
-`src/dotfiles/` is a **Git submodule** pinned to a commit of
-[garretpatten/dotfiles](https://github.com/garretpatten/dotfiles).
-Never edit files inside `src/dotfiles/` directly in this repository.
+Configuration comes from a standalone clone of
+[garretpatten/dotfiles](https://github.com/garretpatten/dotfiles) at
+`~/Projects/dotfiles` — there is no submodule. `Get-DotfilesRoot` in
+`src/scripts/lib/Dotfiles-Install.ps1` resolves the clone (cloning it from the
+canonical URL when missing; `DOTFILES_HOME` / `DOTFILES_REPO` override the
+destination / source for tests), and `Initialize-DotfilesClone` inits the clone's
+pinned submodules and records its path in `~/.dotfiles_path`. The clone tracks the
+default branch rather than a pinned commit. Never edit files inside the clone from
+this repository.
 
-If a dotfiles change is needed:
+If a dotfiles change is needed, make it in the `dotfiles` repository and push it,
+then pull the clone (`git -C ~/Projects/dotfiles pull`) on the machine.
 
-1. Make the change in the `dotfiles` repository and push it.
-2. In this repository, update the submodule:
-   `cd src/dotfiles && git pull origin master && cd ../..`
-3. Commit the submodule pointer change:
-   `git add src/dotfiles && git commit -m "Bump dotfiles submodule"`
+`install/dev/projects.ps1` delegates to `git-scripts/clone-all.sh` from
+[garretpatten/system-scripts](https://github.com/garretpatten/system-scripts)
+(cloned on demand to `~/Projects/system-scripts`, run with Git for Windows' bash,
+`GITHUB_USERNAME` pinned to `garretpatten`; `GITHUB_TOKEN` unlocks private
+repositories) to clone every non-archived repository into `~/Projects`.
 
 ## Before you finish
 
@@ -120,7 +127,8 @@ Docker Desktop checks are soft in CI when Docker is unavailable.
 | `src/scripts/lib/Env.ps1`                                   | `PROJECT_ROOT`, `TEMP_DIR`                              |
 | `src/scripts/lib/Run.ps1`                                   | `Invoke-SetupScript` helper                             |
 | `src/scripts/lib/Windows-Session.ps1`                       | Skip UI config when not on a desktop session            |
-| `src/scripts/lib/Git-Submodules.ps1`                        | Initialize/update submodules before config              |
+| `src/scripts/lib/Dotfiles-Install.ps1`                      | Dotfiles clone resolution + config link/copy helpers    |
+| `src/scripts/lib/Projects.ps1`                              | `clone-all.sh` delegation (system-scripts)              |
 | `src/scripts/install/all.ps1`                               | Full install orchestrator (`--cli` for CLI-only)        |
 | `src/scripts/install/cli.ps1`                               | Wrapper that runs `install/all.ps1 --cli`               |
 | `src/scripts/install/packages/*.packages`                   | Winget package ID lists (one per line)                  |
