@@ -1,6 +1,6 @@
 #Requires -Version 7
 
-# Provisioning helpers for garretpatten's project repositories.
+# Provisioning helpers for excubatio's project repositories.
 
 # Find-GitBash = locate the bash.exe that ships with Git for Windows. PATH may
 # resolve bash to the WSL launcher in System32, which cannot run clone-all.sh
@@ -22,7 +22,7 @@ function Find-GitBash {
 # pre-seeded checkout to skip cloning entirely.
 function Install-SystemScriptsClone {
     $target = if ($env:SYSTEM_SCRIPTS_HOME) { $env:SYSTEM_SCRIPTS_HOME } else { Join-Path $HOME 'Projects/system-scripts' }
-    $repo = if ($env:SYSTEM_SCRIPTS_REPO) { $env:SYSTEM_SCRIPTS_REPO } else { 'https://github.com/garretpatten/system-scripts.git' }
+    $repo = if ($env:SYSTEM_SCRIPTS_REPO) { $env:SYSTEM_SCRIPTS_REPO } else { 'https://github.com/excubatio/system-scripts.git' }
 
     if (Test-Path -LiteralPath $target) { return $true }
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
@@ -58,7 +58,7 @@ function Invoke-CloneAll {
 
     # clone-all.sh prompts for a username when none is set; pin it so
     # provisioning never blocks on an interactive prompt.
-    if (-not $env:GITHUB_USERNAME) { $env:GITHUB_USERNAME = 'garretpatten' }
+    if (-not $env:GITHUB_USERNAME) { $env:GITHUB_USERNAME = 'excubatio' }
     if (-not $env:PROJECTS_DIR) { $env:PROJECTS_DIR = (Join-Path $HOME 'Projects') -replace '\\', '/' }
     & $bash $cloneAll
     if ($LASTEXITCODE -ne 0) {

@@ -8,7 +8,7 @@ Participants are expected to follow the
 Security vulnerabilities are **not** tracked in public issues until
 addressed; see **[SECURITY.md](./SECURITY.md)**.
 
-Use [GitHub Issues](https://github.com/garretpatten/windows-setup-scripts/issues)
+Use [GitHub Issues](https://github.com/excubatio/windows-setup-scripts/issues)
 with the **Bug report** or **Feature request** form. Include the Windows
 version, the install mode (`cli` vs `all`), and the script path involved
 (redact private paths and secrets).
@@ -19,7 +19,7 @@ version, the install mode (`cli` vs `all`), and the script path involved
 - When scripts change, keep installs idempotent (skip work if packages,
   registry keys, or targets already satisfy the goal).
 - **All commits must be signed.** See
-  [signed-commits](https://github.com/garretpatten/github-standards/blob/master/signed-commits.md).
+  [signed-commits](https://github.com/excubatio/github-standards/blob/master/signed-commits.md).
 - One approving review, including a
   [codeowner](./.github/CODEOWNERS), is required to merge.
 - AI-generated contributions (Opencode, Grok, Grok Bots) are acceptable
@@ -48,7 +48,7 @@ using `PSScriptAnalyzerSettings.psd1`; for a full sweep use
 Shell or workflow behavior changes are exercised by the four-job
 `test-runner` workflow on `windows-latest`; lint and format checks in CI come
 from the
-[`quality-checks`](https://github.com/garretpatten/github-standards/blob/master/ci-and-quality.md)
+[`quality-checks`](https://github.com/excubatio/github-standards/blob/master/ci-and-quality.md)
 reusable workflow — keep them green locally before pushing.
 
 Documentation-only changes still need **`prettier`** and **`markdownlint`** on

@@ -1,4 +1,13 @@
-# File copies only; XDG-style config dirs are symlinked via Link-DotfilesXdgConfigDirs
+# kind args...; `link` entries symlink from the clone so pulls flow straight
+# through (they fall back to a copy where symlink creation fails, e.g.
+# without Developer Mode); `file` entries are copy-if-missing (existing
+# machines keep their current file). XDG-style config dirs are symlinked via
+# Link-DotfilesXdgConfigDirs.
 
 file home/.vimrc ~/.vimrc
+# Shared git config links into the clone; machine-local values (credential
+# helpers, hooks path) live in ~/.gitconfig.local, which the tracked config
+# includes last and which config/dev/gitconfig.ps1 manages with `git config
+# --file`.
+link config/git/gitconfig ~/.gitconfig
 file vs-code/settings.json ~/AppData/Roaming/Code/User/settings.json

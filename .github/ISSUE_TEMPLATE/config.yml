@@ -2,5 +2,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security policy
-    url: https://github.com/garretpatten/windows-setup-scripts/security/policy
+    url: https://github.com/excubatio/windows-setup-scripts/security/policy
     about: Disclosure process (email in SECURITY.md).

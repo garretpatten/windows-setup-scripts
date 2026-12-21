@@ -23,7 +23,12 @@ function Assert-ConfigHome {
 
 function Assert-ConfigGit {
     Write-Section 'Git'
-    $helper = git config --global --get credential.helper 2>$null
+    # Shared config: linked from the dotfiles clone (manifest
+    # `link config/git/gitconfig ~/.gitconfig`); machine-local values live
+    # in ~/.gitconfig.local, included by the shared file, so the helper read
+    # follows the include chain (--includes).
+    Test-PathExists 'git-shared-config' (Join-Path $HOME '.gitconfig')
+    $helper = git config --global --includes --get credential.helper 2>$null
     if ("$helper" -match 'manager') {
         Write-Pass 'git-credential-helper' $helper
     } else {

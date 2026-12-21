@@ -10,13 +10,18 @@ standalone clone at `~/Projects/dotfiles` read-only via `Link-DotfilesXdgConfigD
 in `config/dotfiles.ps1` (symlinks each `config/<app>/` of the clone under
 `%LOCALAPPDATA%` / `%APPDATA%`, except `powershell`, whose `profile.ps1`
 `Install-DotfilesPowerShellProfile` symlinks to
-`Documents\PowerShell\profile.ps1`) and targeted file copies. `run-config.ps1`
+`Documents\PowerShell\profile.ps1`) and targeted file copies. The manifest
+`src/scripts/config/dotfiles.manifest` carries `link` entries (symlinked from
+the clone, copy fallback) and `file` entries (copy-if-missing) — including the
+shared `link config/git/gitconfig ~/.gitconfig`, whose per-machine values
+(credential helpers, hooks path) live in `~/.gitconfig.local`, managed with
+`git config --file` by `config/dev/gitconfig.ps1`. `run-config.ps1`
 and `master.ps1` ensure the clone exists (`Initialize-DotfilesClone`) before running config.
 
 ## Repository standards
 
-[garretpatten/github-standards](https://github.com/garretpatten/github-standards) is the
-**canonical source of truth** for how every `garretpatten` repository must be structured
+[excubatio/github-standards](https://github.com/excubatio/github-standards) is the
+**canonical source of truth** for how every `excubatio` repository must be structured
 and maintained: license, security policy, contributing, community files, README
 branding, CODEOWNERS, branch protection, pull requests, signed commits, Dependabot,
 dependency hygiene, secret hygiene, workflow permissions, action pinning, repository
@@ -24,9 +29,9 @@ metadata, CI and quality, and exceptions.
 
 - **Before starting any task**, read the current standards from the source of truth
   rather than from memory or a cached copy — they change over time. The standards index
-  is at <https://github.com/garretpatten/github-standards#standards-files>; fetch raw
+  is at <https://github.com/excubatio/github-standards#standards-files>; fetch raw
   files from
-  `https://raw.githubusercontent.com/garretpatten/github-standards/master/<standard>.md`
+  `https://raw.githubusercontent.com/excubatio/github-standards/master/<standard>.md`
   (via web fetch, `curl`, or `gh api`) and read every standard relevant to the task.
 - **While working**, apply the standards to every change: workflows, dependency files,
   community files, repository metadata, and commit practices must conform to the
@@ -36,7 +41,7 @@ metadata, CI and quality, and exceptions.
   summary. If an update would be large or ambiguous, propose it instead of applying it
   silently.
 - **Before finishing**, confirm the work satisfies the
-  [verification](https://github.com/garretpatten/github-standards/blob/master/verification.md)
+  [verification](https://github.com/excubatio/github-standards/blob/master/verification.md)
   standard and that local checks pass.
 - For a full compliance review, use the `github-audit` skill, which audits a repository
   against these standards and reports numbered findings.
@@ -44,7 +49,7 @@ metadata, CI and quality, and exceptions.
 ## Dotfiles clone
 
 Configuration comes from a standalone clone of
-[garretpatten/dotfiles](https://github.com/garretpatten/dotfiles) at
+[excubatio/dotfiles](https://github.com/excubatio/dotfiles) at
 `~/Projects/dotfiles` — there is no submodule. `Get-DotfilesRoot` in
 `src/scripts/lib/Dotfiles-Install.ps1` resolves the clone (cloning it from the
 canonical URL when missing; `DOTFILES_HOME` / `DOTFILES_REPO` override the
@@ -57,9 +62,9 @@ If a dotfiles change is needed, make it in the `dotfiles` repository and push it
 then pull the clone (`git -C ~/Projects/dotfiles pull`) on the machine.
 
 `install/dev/projects.ps1` delegates to `git-scripts/clone-all.sh` from
-[garretpatten/system-scripts](https://github.com/garretpatten/system-scripts)
+[excubatio/system-scripts](https://github.com/excubatio/system-scripts)
 (cloned on demand to `~/Projects/system-scripts`, run with Git for Windows' bash,
-`GITHUB_USERNAME` pinned to `garretpatten`; `GITHUB_TOKEN` unlocks private
+`GITHUB_USERNAME` pinned to `excubatio`; `GITHUB_TOKEN` unlocks private
 repositories) to clone every non-archived repository into `~/Projects`.
 
 ## Before you finish

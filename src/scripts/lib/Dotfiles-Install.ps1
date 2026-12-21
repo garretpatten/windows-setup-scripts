@@ -6,7 +6,7 @@
 # tests: DOTFILES_REPO swaps the source, DOTFILES_HOME the destination.
 function Get-DotfilesRoot {
     $clone = if ($env:DOTFILES_HOME) { $env:DOTFILES_HOME } else { Join-Path $HOME 'Projects/dotfiles' }
-    $repo = if ($env:DOTFILES_REPO) { $env:DOTFILES_REPO } else { 'https://github.com/garretpatten/dotfiles.git' }
+    $repo = if ($env:DOTFILES_REPO) { $env:DOTFILES_REPO } else { 'https://github.com/excubatio/dotfiles.git' }
 
     if (-not (Test-Path -LiteralPath $clone)) {
         if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -62,6 +62,45 @@ function Copy-DotfileFile {
     $parent = Split-Path -Parent $destPath
     New-Item -ItemType Directory -Force -Path $parent | Out-Null
     Copy-Item -LiteralPath $src -Destination $destPath
+}
+
+# Link-DotfileFile = symlink a manifest `link` entry from the clone so pulls
+# flow straight through to the machine. An existing non-link destination is
+# backed up; an already-correct link is left alone. Symlink creation needs
+# admin rights or Developer Mode on Windows; when it fails the file is
+# copied instead so provisioning still converges.
+function Link-DotfileFile {
+    param(
+        [Parameter(Mandatory)][string]$RelSrc,
+        [Parameter(Mandatory)][string]$Dest
+    )
+    $destPath = Expand-HomePath $Dest
+    $root = Get-DotfilesRoot
+    if (-not $root) { return }
+    $src = Join-Path $root $RelSrc
+
+    $existing = Get-Item -LiteralPath $destPath -ErrorAction SilentlyContinue
+    if ($existing -and ($existing.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        if ($existing.Target -contains $src -or $existing.LinkTarget -eq $src) { return }
+    } elseif (Test-Path -LiteralPath $destPath) {
+        $bak = "$destPath.dotfiles-bak-$(Get-Date -Format 'yyyyMMddHHmmss')"
+        Write-Warning "$destPath exists; moving to $bak"
+        Move-Item -LiteralPath $destPath -Destination $bak -Force
+    }
+
+    $parent = Split-Path -Parent $destPath
+    New-Item -ItemType Directory -Force -Path $parent | Out-Null
+    try {
+        New-Item -ItemType SymbolicLink -Path $destPath -Target $src -Force -ErrorAction Stop | Out-Null
+        Write-Host "[INFO] Linked $RelSrc -> $destPath"
+    } catch {
+        if (-not (Test-Path -LiteralPath $src)) {
+            Write-Warning "Dotfiles source missing: $src"
+            return
+        }
+        Copy-Item -LiteralPath $src -Destination $destPath -Force
+        Write-Host "[INFO] Copied $RelSrc -> $destPath (symlink failed: $_)"
+    }
 }
 
 # Prefer LocalAppData for tool configs; Roaming for a few GUI apps.
@@ -190,6 +229,8 @@ function Install-DotfilesFromManifest {
         if ($parts.Count -lt 3) { return }
         if ($parts[0] -eq 'file') {
             Copy-DotfileFile -RelSrc $parts[1] -Dest $parts[2]
+        } elseif ($parts[0] -eq 'link') {
+            Link-DotfileFile -RelSrc $parts[1] -Dest $parts[2]
         }
     }
 }

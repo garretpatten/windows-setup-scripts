@@ -9,15 +9,15 @@ permissions:
 jobs:
   quality-checks:
     name: 'Linters'
-    # yamllint disable-line rule:line-length
-    uses: garretpatten/quality-checks/.github/workflows/quality-checks.yaml@78294799f20fc78703fe62488a7d11a6903214b5  # v2
+    # yamllint disable-line rule:line-length rule:comments
+    uses: excubatio/quality-checks/.github/workflows/quality-checks.yaml@78294799f20fc78703fe62488a7d11a6903214b5 # v2
 
   psscriptanalyzer:
     name: 'PSScriptAnalyzer'
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        # yamllint disable-line rule:line-length
+        # yamllint disable-line rule:line-length rule:comments
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0

@@ -1,13 +1,13 @@
 # Windows setup scripts
 
-[![License: MIT](https://img.shields.io/github/license/garretpatten/windows-setup-scripts?style=flat-square)](./LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/garretpatten/windows-setup-scripts/test-runner.yaml?branch=master&label=Windows%20CI&logo=github&style=flat-square)](https://github.com/garretpatten/windows-setup-scripts/actions/workflows/test-runner.yaml)
+[![License: MIT](https://img.shields.io/github/license/excubatio/windows-setup-scripts?style=flat-square)](./LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/excubatio/windows-setup-scripts/test-runner.yaml?branch=master&label=Windows%20CI&logo=github&style=flat-square)](https://github.com/excubatio/windows-setup-scripts/actions/workflows/test-runner.yaml)
 [![Platform: Windows 11](https://img.shields.io/badge/platform-Windows%2011-0078D6?style=flat-square&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 
 Provisioning for a personal Windows 11 desktop: install scripts under
 `src/scripts/install/`, dotfiles and system config under `src/scripts/config/`,
 orchestrated by `master.ps1`. Mirrors the layout and app set of
-[ubuntu-setup-scripts](https://github.com/garretpatten/ubuntu-setup-scripts).
+[ubuntu-setup-scripts](https://github.com/excubatio/ubuntu-setup-scripts).
 
 ```bash
 npm run all             # install + config
@@ -117,8 +117,11 @@ expect them):
 Symlinks and settings from the standalone dotfiles clone at `~/Projects/dotfiles` (read-only; cloned on demand and recorded in `~/.dotfiles_path`): `config/dotfiles.ps1`
 symlinks each `config/<app>/` tree under `%LOCALAPPDATA%` or `%APPDATA%` and the PowerShell
 profile to `Documents\PowerShell\profile.ps1` (seeding user-scope `POSH_THEME` for Oh My
-Posh); copies for shell home files and VS Code settings. Covers Neovim, btop, fastfetch,
-terminals, Git Credential Manager, Windows UI prefs (skipped in CI without a desktop
-session), firewall rules (LocalSend), home directory layout.
+Posh); links the shared `~/.gitconfig` from the clone's `config/git/gitconfig` and copies
+shell home files and VS Code settings. Covers Neovim, btop, fastfetch, terminals, Git
+Credential Manager, Windows UI prefs (skipped in CI without a desktop session), firewall
+rules (LocalSend), home directory layout. Per-machine Git values (credential helpers,
+hooks path) live in `~/.gitconfig.local`, which the shared config includes last and
+`config/dev/gitconfig.ps1` manages with `git config --file`.
 
 See [AGENTS.md](AGENTS.md) for contributor conventions, PSScriptAnalyzer, and CI details.

@@ -32,7 +32,7 @@ In scope:
 - Scripts under `src/scripts/` (install, config, orchestrators, and shared `lib/`)
 - CI workflows and validation under `.github/` and `scripts/`
 - Integration with the standalone dotfiles clone at `~/Projects/dotfiles` (report
-  dotfile content issues in [garretpatten/dotfiles](https://github.com/garretpatten/dotfiles))
+  dotfile content issues in [excubatio/dotfiles](https://github.com/excubatio/dotfiles))
 
 Out of scope:
 
@@ -42,4 +42,4 @@ Out of scope:
 
 Do not commit secrets, credentials, or sensitive personal data. Pull requests run
 automated security checks (Semgrep, Trufflehog) via the
-[security-checks](https://github.com/garretpatten/security-checks) workflow.
+[security-checks](https://github.com/excubatio/security-checks) workflow.
